@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createRelease,
   getHealth,
@@ -40,6 +40,8 @@ export default function App() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [bannerMessage, setBannerMessage] = useState(null);
   const [refreshTick, setRefreshTick] = useState(0);
+
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     const trimmed = filters.service.trim();
@@ -222,6 +224,62 @@ export default function App() {
     return () => controller.abort();
   }, [selectedId, fetchDetail, refreshTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    function handleGlobalKeyDown(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!isCreateOpen) {
+          setMobileView('list');
+          requestAnimationFrame(() => searchInputRef.current?.focus());
+          searchInputRef.current?.select();
+        }
+        return;
+      }
+
+      if (
+        isCreateOpen ||
+        releases.length === 0 ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+        return;
+      }
+
+      const active = document.activeElement;
+      const tag = active?.tagName;
+      if (
+        active?.isContentEditable ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        (tag === 'INPUT' && active !== searchInputRef.current)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      const currentIndex = releases.findIndex((item) => item.id === selectedId);
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      const nextIndex =
+        currentIndex === -1
+          ? 0
+          : Math.max(0, Math.min(releases.length - 1, currentIndex + delta));
+
+      const nextRelease = releases[nextIndex];
+      if (nextRelease) {
+        setSelectedId(nextRelease.id);
+      }
+    }
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [isCreateOpen, releases, selectedId]);
+
   function syncReleaseIntoLists(updated) {
     setDetailRelease(updated);
     setSummaryReleases((prev) => {
@@ -303,36 +361,38 @@ export default function App() {
       <header className="topbar">
         <div className="topbar__inner">
           <div className="topbar__brand">
-            <div className="topbar__logo" aria-hidden="true">
-              RH
-            </div>
-            <div>
-              <h1 className="topbar__title">Release Handoff</h1>
-              <p className="topbar__subtitle">
-                Deployment verification, checklist sign-off &amp; rollback log
-              </p>
-            </div>
+            <svg
+              className="topbar__logo"
+              width="26"
+              height="26"
+              viewBox="0 0 28 28"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect width="28" height="28" rx="6" fill="#18181B" />
+              <path
+                d="M7 9.5H16.5L14 7M7 18.5H20.5L18 16"
+                stroke="#FAF9F7"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="20.5" cy="9.5" r="2.25" fill="#6366F1" />
+              <circle cx="7.5" cy="18.5" r="1.5" fill="#A5B4FC" />
+            </svg>
+            <h1 className="topbar__title">Release Handoff</h1>
           </div>
 
           <div className="topbar__actions">
-            <div
-              className={`health-pill health-pill--${healthState}`}
-              title="Backend API health status"
-              aria-live="polite"
-            >
-              <span className="health-pill__dot" aria-hidden="true" />
-              <span>
-                {healthState === 'ok'
-                  ? 'API Connected'
-                  : healthState === 'checking'
-                    ? 'Checking API…'
-                    : 'API Unavailable'}
+            {healthState === 'error' && (
+              <span className="health-pill health-pill--error" role="alert">
+                API unavailable
               </span>
-            </div>
+            )}
 
             <button
               type="button"
-              className="btn btn--primary"
+              className="btn btn--primary btn--sm"
               onClick={() => setIsCreateOpen(true)}
             >
               + New Release
@@ -343,7 +403,7 @@ export default function App() {
 
       <main className="main-content">
         {bannerMessage && (
-          <div className="alert alert--success" role="status">
+          <div className="alert alert--success alert--compact" role="status">
             <div className="alert__content">{bannerMessage}</div>
             <button
               type="button"
@@ -356,22 +416,25 @@ export default function App() {
           </div>
         )}
 
-        <SummaryCards
-          releases={summaryReleases}
-          activeStatus={filters.status}
-          onSelectStatus={(status) =>
-            setFilters((prev) => ({ ...prev, status }))
-          }
-          isLoading={isLoadingSummary}
-        />
+        <div className="toolbar-strip">
+          <SummaryCards
+            releases={summaryReleases}
+            activeStatus={filters.status}
+            onSelectStatus={(status) =>
+              setFilters((prev) => ({ ...prev, status }))
+            }
+            isLoading={isLoadingSummary}
+          />
 
-        <FilterBar
-          filters={filters}
-          onChange={setFilters}
-          onReset={handleClearFilters}
-          onRefresh={handleRefreshAll}
-          isRefreshing={isLoadingList || isSyncingDetail}
-        />
+          <FilterBar
+            filters={filters}
+            onChange={setFilters}
+            onReset={handleClearFilters}
+            onRefresh={handleRefreshAll}
+            isRefreshing={isLoadingList || isSyncingDetail}
+            searchInputRef={searchInputRef}
+          />
+        </div>
 
         <div
           className={`workspace ${

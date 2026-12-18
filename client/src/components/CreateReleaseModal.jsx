@@ -128,8 +128,8 @@ export function CreateReleaseModal({ onClose, onCreate }) {
               New Release Handoff
             </h2>
             <p className="modal__subtitle">
-              New releases start in <strong>Planned</strong> status with default
-              verification checks.
+              Starts in <strong>Planned</strong> state with default verification
+              checks.
             </p>
           </div>
           <button
@@ -145,7 +145,7 @@ export function CreateReleaseModal({ onClose, onCreate }) {
 
         <form className="modal__form" onSubmit={handleSubmit} noValidate>
           {submitError && (
-            <div className="alert alert--error" role="alert">
+            <div className="alert alert--error alert--compact" role="alert">
               <div className="alert__content">
                 <strong>Could not create release:</strong>{' '}
                 <span>{submitError.message}</span>
@@ -186,7 +186,7 @@ export function CreateReleaseModal({ onClose, onCreate }) {
               <input
                 id="release-version"
                 type="text"
-                className={`input ${
+                className={`input input--mono ${
                   fieldErrors.version ? 'input--error' : ''
                 }`}
                 placeholder="e.g. v2.14.0"
@@ -273,7 +273,7 @@ export function CreateReleaseModal({ onClose, onCreate }) {
               id="release-notes"
               className="textarea"
               rows={3}
-              placeholder="Context for the on-call engineer, migration steps, feature flags, or watch-items..."
+              placeholder="Context for on-call engineer, migration steps, feature flags, or watch-items..."
               value={form.notes}
               onChange={(e) => updateField('notes', e.target.value)}
               disabled={isSubmitting}

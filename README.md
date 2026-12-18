@@ -4,7 +4,8 @@ Release Handoff is a deployment handoff log for small engineering teams. Record 
 
 ## Features
 
-- Release dashboard with filters for service, environment and status.
+- Filter the release list by status, service or environment. Press Ctrl+K or Cmd+K to search and use ↑ and ↓ to move between releases.
+- Inspect lifecycle steps, required checks, handoff notes and activity together. On mobile, tap a release to see the details.
 - New release form with ownership, version, PR link and handoff notes.
 - Checklist and release history persisted in MongoDB.
 - Planned, deployed, verified and rolled back states, with validation at the API boundary.
@@ -33,7 +34,16 @@ The API integration suite exercises a real MongoDB database, including invalid i
 
 A browser smoke test also passed the create, deploy, blocked verification, failed checklist save, verification, reload and rollback workflows.
 
-![Release dashboard showing a verified release, required checks and status history](docs/release-dashboard.png)
+The desktop view shows a production release ready for verification. The mobile view shows why a staging release was rolled back.
+
+![Release list and verification checklist for payments-api](docs/release-dashboard.png)
+
+<details>
+<summary>Mobile rollback history</summary>
+
+<img src="docs/release-mobile.png" alt="Mobile release details and rollback history for notifications-worker" width="360">
+
+</details>
 
 ## Known limitations
 

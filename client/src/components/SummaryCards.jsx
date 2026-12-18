@@ -21,17 +21,15 @@ export function SummaryCards({
   }
 
   return (
-    <section className="summary-grid" aria-label="Release summary counts">
+    <nav className="status-tabs" aria-label="Filter releases by status">
       <button
         type="button"
-        className={`summary-card summary-card--total ${
-          activeStatus === '' ? 'summary-card--active' : ''
-        }`}
+        className={`status-tab ${activeStatus === '' ? 'status-tab--active' : ''}`}
         aria-pressed={activeStatus === ''}
         onClick={() => onSelectStatus('')}
       >
-        <span className="summary-card__label">All releases</span>
-        <span className="summary-card__value">
+        <span className="status-tab__label">All</span>
+        <span className="status-tab__count">
           {isLoading ? '—' : counts.total}
         </span>
       </button>
@@ -42,19 +40,20 @@ export function SummaryCards({
           <button
             key={status}
             type="button"
-            className={`summary-card summary-card--${status} ${
-              isActive ? 'summary-card--active' : ''
+            className={`status-tab status-tab--${status} ${
+              isActive ? 'status-tab--active' : ''
             }`}
             aria-pressed={isActive}
             onClick={() => onSelectStatus(isActive ? '' : status)}
           >
-            <span className="summary-card__label">{STATUS_LABELS[status]}</span>
-            <span className="summary-card__value">
+            <span className="status-tab__dot" aria-hidden="true" />
+            <span className="status-tab__label">{STATUS_LABELS[status]}</span>
+            <span className="status-tab__count">
               {isLoading ? '—' : counts[status]}
             </span>
           </button>
         );
       })}
-    </section>
+    </nav>
   );
 }
