@@ -1,0 +1,25 @@
+{
+  "name": "release-handoff-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express + MongoDB API for Release Handoff",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test --test-concurrency=1 test/api.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "mongodb": "^7.10.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.0.0"
+  }
+}
+
