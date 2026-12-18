@@ -41,7 +41,15 @@ This assessment version is designed for a single team operating a trusted local 
 
 ## AI development experience
 
-Code0 review is pending. Actual activities, verification results and changes will be recorded here after using the extension.
+I used the Code0 VS Code extension (v2.3.5) during the integrated application review. In a single Code0 Chat conversation, I investigated the release verification feature across React, Express and MongoDB. The review covered the four development activities below.
 
-Planned review: feature trace for verification, atomic MongoDB persistence, failed checklist save recovery, and rollback validation.
+The source references were checked independently against the implementation, and the automated API integration tests and browser smoke test were rerun against a real MongoDB instance after the review.
 
+| Development activity | How Code0 helped | Independent verification | Final outcome |
+| --- | --- | --- | --- |
+| Application understanding | Traced the verification action from `ReleaseDetail.jsx` through `App.jsx` and `api/releases.js` to the Express status endpoint and service. Identified the pending-check banner and disabled Verify button. | Followed the referenced functions in the source and exercised creation, deployment and blocked verification in the browser. | Confirmed the end-to-end workflow and UI feedback. |
+| API validation and error handling | Examined `requiredIncomplete` in `domain.js` and the failure inspection in `releaseService.js`. Explained the HTTP 409 `INCOMPLETE_CHECKS` response and distinction between required and optional checks. | Sent a direct API verification request with required checks pending, then checked the case where required checks were completed and the optional check remained open. | Confirmed that invalid verification cannot persist and that the error identifies pending required checks. |
+| MongoDB atomicity and concurrency | Reviewed `transitionFilter`, the `$not`/`$elemMatch` checklist condition, the atomic `$set`/`$push` status and timeline update, and the bounded retry after a concurrent check completion. | Reran the race tests for verification versus the final required check, and for eight simultaneous verification requests. | Confirmed the required-check invariant and exactly one verification event under concurrent requests. |
+| Audit test coverage and release lifecycle | Located the verification, checklist-locking and seeded-release invariant tests in `server/test/api.test.js`. Highlighted that a verified release's checklist is locked, consistent with the lifecycle design. | Reran tests for checklist edits after verification and rollback, seeded data invariants, terminal rollback, and persistence after reopening the application. | Confirmed the lifecycle rules and seed behavior. The existing design was retained. |
+
+All 27 API tests passed, and the browser workflow passed creation, deployment, failed checklist-save handling, verification, reload, and rollback. Code0's review helped locate and explain the implementation and relevant tests. Its findings were validated using the actual source and test results.
